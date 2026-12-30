@@ -4086,7 +4086,7 @@ window.__SOLON_AUDIO__={introFolk:"SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYxLjcuMTAzA
     openingChain: {
       enabled: true,
       morte: { video: PH + 'morte.mp4', audio: null, silent: true },
-      ingresso: { video: 'web/video09-taglio.mp4', webm: 'web/video09-taglio.webm', audio: null },
+      ingresso: { video: 'web/video09-16x9.mp4', webm: 'web/video09-16x9.webm', audio: null }, // splash 09 in 16:9 di Cristiano (30/12); la versione verticale in pillarbox è superata
       missingMs: 700,       // file mancante: nero morbido breve, poi si prosegue, senza glitch
       reducedMs: 900,       // reduced-motion: fotogramma fermo / dissolvenza breve
       staticPulseMs: 900,   // statica di CLIO: pulsazione al massimo di 1 s
@@ -6166,10 +6166,13 @@ window.__SOLON_AUDIO__={introFolk:"SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYxLjcuMTAzA
   // Un secondo Invio ravvicinato (doppia pressione, keydown ripetuto) viene ignorato.
   const SUBMIT_LOCK_MS = 350;
   function bindInput(inp) {
-    let composing = false; let enterWhileComposing = false; let lastSent = -1e9;
+    let composing = false; let enterWhileComposing = false; let lastSent = -1e9; let lastValue = null;
     const send = () => {
       const now = performance.now();
-      if (now - lastSent < SUBMIT_LOCK_MS) { inp.value = ''; return; }
+      // Il blocco vale solo per un Invio ripetuto a campo vuoto o con lo stesso testo appena inviato:
+      // una risposta nuova scritta subito dopo (turni brevi, ?fast) non va persa.
+      if (now - lastSent < SUBMIT_LOCK_MS && (inp.value.trim() === '' || inp.value === lastValue)) { inp.value = ''; return; }
+      lastValue = inp.value;
       lastSent = now;
       const v = inp.value; inp.value = '';
       A.submit(v);
@@ -6545,6 +6548,10 @@ window.__SOLON_AUDIO__={introFolk:"SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYxLjcuMTAzA
     if (/[?&](reset|nuova)=1/.test(qs)) {
       if (S.store) S.store.clear();
       if (U.passage && U.passage.resetFine) U.passage.resetFine();
+      // ?reset=1 / ?nuova=1: si riparte come alla prima visita, quindi anche la pagina d'ingresso
+      // («PRIMA DI SALIRE»: 18+, consenso, scelta della voce/chiave). Si azzerano solo età e consenso salvati;
+      // restano la scelta della voce e le chiavi già inserite, che la pagina ripropone.
+      if (S.prefs) S.prefs.set({ adult: false, consent: false });
       try { G.history.replaceState(null, '', G.location.pathname); } catch (e) { /* niente */ }
       // Aprire la pagina (anche con ?reset=1) non è un gesto: se l'audio non può partire
       // l'intro mostra il pulsante per attivare l'audio invece di scorrere in silenzio.
