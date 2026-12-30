@@ -1,0 +1,1 @@
+Font: SIL Open Font License 1.1 (Google Fonts): Anton, IBM Plex Mono, Old Standard TT, Special Elite, Orbitron, Inter. Sottoinsiemi generati con pyftsubset.
